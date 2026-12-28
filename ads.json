@@ -1,0 +1,19 @@
+{
+ "on": true,
+ "site": "flstudio-desktop.github.io",
+ "updated": "2026-12-28",
+ "units": {
+  "728x90": {
+   "key": "887b4a1d0cb24bd2f435e500909f750e",
+   "src": "https://bauval.org/22/887b4a1d0cb24bd2f435e500909f750e",
+   "width": 728,
+   "height": 90
+  },
+  "300x250": {
+   "key": "acdaa1b33f02a888a02d8c465f0f6e37",
+   "src": "https://bauval.org/22/acdaa1b33f02a888a02d8c465f0f6e37",
+   "width": 300,
+   "height": 250
+  }
+ }
+}
