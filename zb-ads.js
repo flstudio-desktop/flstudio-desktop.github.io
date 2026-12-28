@@ -126,10 +126,36 @@
     var s = document.createElement("script");
     s.setAttribute("data-cfasync", "false");
     s.src = u.src;
-    var done = function () { setTimeout(function () { busy = false; next(); }, 400); };
+    var size = u.width + "x" + u.height;
+    var done = function () {
+      setTimeout(function () { busy = false; next(); }, 400);
+      setTimeout(function () { check(job.box, size); }, 6000);
+    };
     s.onload = done; s.onerror = done;
     job.box.appendChild(s);
-    try { if (window.gtag) window.gtag("event", "ad_slot_view", {ad_size: u.width + "x" + u.height}); } catch (e) {}
+    ev("ad_slot_view", size);
+  }
+  function ev(name, size) {
+    try { if (window.gtag) window.gtag("event", name, {ad_size: size}); } catch (e) {}
+  }
+  // баннер не пришёл (сеть не отдала рекламу — прокси, блокировщик, нет заказов): пустой блок убираем, но только
+  // когда он вне экрана — иначе страница дёрнется. В GA: ad_filled / ad_no_fill — доля заполнения у живых посетителей.
+  function check(box, size) {
+    var filled = Array.prototype.some.call(box.querySelectorAll("*"), function (e) {
+      return e.tagName !== "SCRIPT" && e.tagName !== "NOSCRIPT" && e.offsetHeight > 10;
+    });
+    if (filled) { ev("ad_filled", size); return; }
+    ev("ad_no_fill", size);
+    var w = box.parentNode;
+    var hide = function () { w.style.display = "none"; };
+    var r = w.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > (window.innerHeight || 800)) { hide(); return; }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (!e.isIntersecting) { io.disconnect(); hide(); } });
+      });
+      io.observe(w);
+    }
   }
 
   function place(cfg) {
